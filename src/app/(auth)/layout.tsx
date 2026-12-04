@@ -3,7 +3,7 @@ import { AuthStage } from "./stage";
 
 export default function AuthLayout({ children }: LayoutProps<"/">) {
   return (
-    <div className="grid min-h-dvh lg:grid-cols-[1.05fr_1fr]">
+    <div data-theme="light" className="grid min-h-dvh bg-surface text-ink lg:grid-cols-[1.05fr_1fr]">
       <AuthStage />
       <main className="flex min-h-dvh flex-col px-5 py-6 sm:px-10 lg:px-16">
         <div className="lg:hidden">
