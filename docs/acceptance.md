@@ -12,7 +12,7 @@
 | Lint, typecheck, unit tests | `npm run check` | ✅ pass |
 | Production build | `npm run build` | ✅ pass |
 | Admin and staff can log in (real Auth) | manual/e2e against staging Supabase | ⏳ blocked until migrations are applied to staging |
-| Responsive screens 390 px / 1440 px | Playwright screenshots | ⏳ see progress.md |
+| Responsive screens 390 px / 1440 px | Playwright screenshots | ⏳ /login and /signup automated (`npm run test:e2e`); signed-in screens pending |
 
 ## Phase 2 — Studio and catalog
 Add company/product without code change; the same product is reused across suppliers; correct unit selected; exact SKU/barcode first; wrong strength never auto-selected; duplicate candidates flagged; SMS/barcode flags persist OFF and server-guarded; settings version conflict detected; every change audited.

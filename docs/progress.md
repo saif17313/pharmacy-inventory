@@ -1,5 +1,17 @@
 # Progress log
 
+## 2026-12-04 — Design skills + Playwright screenshot check (tooling, no app changes)
+
+- Added seven vetted skills from emilkowalski/skills (MIT) under `.claude/skills/`; source commit, license and project overrides in `.claude/skills/README.md`.
+- Added Playwright (`npm run test:e2e`) with a screenshot check of `/login` and `/signup` at 390 and 1440 px (heading visible, no sideways scroll). CI job `e2e` uploads the screenshots as an artifact.
+
+| Suite | Command | Result |
+|---|---|---|
+| Lint + typecheck + unit (14 tests) | `npm run check` | pass |
+| Build | `npm run build` | pass |
+| E2E screenshots (4 tests) | `npm run test:e2e` | pass |
+| SQL | `npm run test:db` | not run locally (no Postgres in this session); runs in CI, no SQL changed |
+
 ## 2026-12-04 — Phase 0 + Phase 1 (foundation)
 
 **Current phase:** 1 (foundation) — code complete locally; staging apply pending owner confirmation.
