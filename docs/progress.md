@@ -2,7 +2,7 @@
 
 ## 2026-12-04 — Phase 0 + Phase 1 (foundation)
 
-**Current phase:** 1 (foundation) — code complete locally; staging apply pending owner confirmation.
+**Current phase:** 1 (foundation) — complete on staging; Vercel link awaiting owner approval.
 **Next action:** apply migrations to staging, verify real sign-in for owner + cashier, then start Phase 2 (settings registry persistence, catalog, search).
 
 ### Done
@@ -20,11 +20,14 @@
 | Lint | `npm run lint` | pass |
 | Typecheck | `npm run typecheck` | pass |
 | Build | `npm run build` | pass |
-| E2E sign-in against Supabase | — | not run (staging schema not applied yet) |
+| GitHub CI (first run on `main`) | Actions | pass — run 47266048608 |
+| Staging smoke test (rolled back) | SQL via Supabase: create 2 users → create org → invite cashier → cashier signs up → isolation | pass: profiles auto-created, owner context, cashier auto-joined, other user sees 0 orgs/branches, nothing persisted |
+| Browser sign-in against staging | — | not run (needs a deployed URL + Auth redirect settings) |
 
 ### Known gaps / risks
-- Staging still holds the superseded draft tables; removal needs the owner's confirmation in the Supabase prompt.
-- GitHub repository not created yet (cloud session cannot create repos); CI workflow is committed locally and runs once pushed.
+- Staging: the superseded draft schema was moved to `draft_archive` (nothing deleted); its auth trigger could not be dropped by the migration role, so its function is a no-op. The owner can drop `draft_archive` from the dashboard.
+- Migrations 4–5 were applied by the owner in the SQL Editor (the Supabase tool's confirmation prompt does not reach the owner's app), so they are not listed in `supabase_migrations.schema_migrations` on staging.
+- Each role-permission insert writes its own audit row (~100 rows per new organization). Acceptable now; consider summarising in Phase 2.
 - Supabase Auth redirect URLs/Site URL must include the deployed domain before e-mail links work there.
 - Invitations do not send e-mail yet.
 - Design references not yet visually reviewed (see design-system.md).

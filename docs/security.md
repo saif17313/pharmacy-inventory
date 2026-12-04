@@ -46,6 +46,10 @@ Permission keys are listed in `src/features/identity/permissions.ts` and seeded 
 | CSP (nonce/hash for the inline theme script), security headers | 9 |
 | Dependency audit in CI, backup + restore drill | 9 |
 
+## Supabase advisor (2026-12-04)
+
+Security advisor reports 8 WARN `authenticated_security_definer_function_executable` for the public RPCs (`create_organization`, `get_my_context`, `invite_member`, `list_team`, `revoke_invitation`, `set_role_permissions`, `update_membership`, `update_organization`). This is intentional: they are the audited command surface, each checks the caller's permission inside, and none is executable by `anon`. Reviewed, accepted.
+
 ## Known gaps
 
 - E-mail invitations are not sent by the app; the owner tells the employee to sign up with the invited address.
