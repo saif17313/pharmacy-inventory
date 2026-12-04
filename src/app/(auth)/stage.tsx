@@ -39,10 +39,11 @@ export function AuthStage() {
             ))}
           </div>
           <div
-            className="stage-layer flex items-end justify-between p-5"
-            style={{ transform: "translateZ(70px) translate(150px, -120px) scale(0.42)", transformOrigin: "top right" }}
+            className="stage-layer flex flex-col justify-center gap-1 px-5"
+            style={{ inset: "auto", top: "-28px", right: "-56px", width: "190px", height: "92px", transform: "translateZ(90px)" }}
           >
-            <span className="text-[28px] font-semibold text-ink">৳48,210</span>
+            <span className="text-[10px] font-medium uppercase tracking-[0.16em] text-muted">Today · Gross sales</span>
+            <span className="num text-[24px] font-semibold tracking-[-0.03em] text-ink">৳48,210</span>
           </div>
         </div>
       </div>
