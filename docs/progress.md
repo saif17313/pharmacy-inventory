@@ -2,8 +2,8 @@
 
 ## 2026-12-04 — Phase 0 + Phase 1 (foundation)
 
-**Current phase:** 1 (foundation) — complete on staging; Vercel link awaiting owner approval.
-**Next action:** apply migrations to staging, verify real sign-in for owner + cashier, then start Phase 2 (settings registry persistence, catalog, search).
+**Current phase:** 1 (foundation) — complete on staging; deployed to Vercel (synthetic data only).
+**Next action:** owner sets Supabase Auth Site URL + redirect URLs to the Vercel domain, then verify real sign-in for owner + cashier, then start Phase 2 (settings registry persistence, catalog, search).
 
 ### Done
 - Read Master Prompt, V4 spec (25 pp) and V3 blueprint (18 pp).
@@ -22,7 +22,8 @@
 | Build | `npm run build` | pass |
 | GitHub CI (first run on `main`) | Actions | pass — run 47266048608 |
 | Staging smoke test (rolled back) | SQL via Supabase: create 2 users → create org → invite cashier → cashier signs up → isolation | pass: profiles auto-created, owner context, cashier auto-joined, other user sees 0 orgs/branches, nothing persisted |
-| Browser sign-in against staging | — | not run (needs a deployed URL + Auth redirect settings) |
+| Vercel production build | `main` @ 07b68c1 → https://smart-pharmacy-os.vercel.app | pass: build READY; `/login` returns 200 with Supabase env present (no `/setup-required` redirect); unauthenticated `/studio` serves the sign-in page |
+| Browser sign-in against staging | — | not run (needs Supabase Auth Site URL + redirect URLs set to the Vercel domain) |
 
 ### Known gaps / risks
 - Staging: the superseded draft schema was moved to `draft_archive` (nothing deleted); its auth trigger could not be dropped by the migration role, so its function is a no-op. The owner can drop `draft_archive` from the dashboard.
