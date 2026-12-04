@@ -137,7 +137,7 @@ begin
 end;
 $$;
 
-create trigger on_auth_user_created
+create trigger on_auth_user_created_v4
   after insert on auth.users
   for each row execute function private.handle_new_user();
 
