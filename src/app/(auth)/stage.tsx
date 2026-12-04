@@ -121,7 +121,8 @@ export function AuthStage() {
       <div className="hairline-grid absolute inset-0 opacity-70 [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]" />
       <Wordmark className="relative" />
 
-      <div className="stage relative mx-auto h-[360px] w-[360px]">
+      {/* The device screens stay dark on the light page, like a phone display. */}
+      <div data-theme="dark" className="stage relative mx-auto h-[360px] w-[360px]">
         <div className="stage-stack absolute inset-0">
           <div className="stage-layer" style={{ transform: "translateZ(-80px)", opacity: 0.5 }} />
           <div className="stage-layer" style={{ transform: "translateZ(-40px)", opacity: 0.75 }} />
