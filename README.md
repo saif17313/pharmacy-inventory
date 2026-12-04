@@ -1,36 +1,33 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Smart Pharmacy OS
 
-## Getting Started
+Mobile-first pharmacy inventory, POS and owner control for Bangladesh. Next.js 16 + Supabase.
 
-First, run the development server:
+> Status: **Phase 1 (foundation)**. Identity, roles, permissions, invitations, audit log, app shell and the first Control Studio areas. Catalog, stock, POS and finance arrive in later phases — see [docs/progress.md](docs/progress.md) and [docs/requirements.md](docs/requirements.md).
+
+## Run locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env.local      # fill in the Supabase URL + publishable key
+npm install
+npm run dev                      # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The first account you create can set up a pharmacy and becomes its owner. Invite staff from **Control Studio → Team & access**; they join automatically when they sign up with the invited e-mail.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Checks
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run check                    # lint + typecheck + unit tests
+DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm run test:db   # rebuild DB from migrations + SQL tests
+npm run build
+```
 
-## Learn More
+CI (`.github/workflows/ci.yml`) runs all of the above on every pull request and on `main`.
 
-To learn more about Next.js, take a look at the following resources:
+## Database
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Migrations live in `supabase/migrations/` (forward-only). Apply to a Supabase project with the Supabase CLI (`supabase link` then `supabase db push`) after review. Never point tests at a shared database.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Docs
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Architecture, ERD, security/role matrix, integrations, design system, acceptance criteria and decisions are in [`docs/`](docs/). Project rules for AI assistants are in [`CLAUDE.md`](CLAUDE.md).

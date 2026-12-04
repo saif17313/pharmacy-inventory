@@ -1,26 +1,193 @@
 @import "tailwindcss";
 
+/*
+ * Precision Monochrome — design tokens (docs/design-system.md).
+ * Light/dark palettes come from V4 §10. One restrained accent (cobalt). Semantic colours
+ * are always paired with an icon or label; colour alone never carries meaning.
+ */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --canvas: #f5f5f7;
+  --surface: #ffffff;
+  --surface-2: #fafafb;
+  --surface-sunken: #eeeef1;
+  --ink: #111114;
+  --ink-2: #2b2c31;
+  --muted: #62646d;
+  --border: #e1e2e6;
+  --border-strong: #c9cad0;
+  --accent: #1f4fd8;
+  --accent-ink: #ffffff;
+  --accent-soft: #e8eefc;
+  --success: #12733f;
+  --success-soft: #e5f4ec;
+  --warning: #8a5a00;
+  --warning-soft: #fbf1dc;
+  --danger: #b42318;
+  --danger-soft: #fdecea;
+  --focus: #1f4fd8;
+  --shadow-1: 0 1px 2px rgb(17 17 20 / 0.04), 0 1px 1px rgb(17 17 20 / 0.03);
+  --shadow-2: 0 2px 4px rgb(17 17 20 / 0.04), 0 8px 24px -8px rgb(17 17 20 / 0.10);
+  --shadow-3: 0 4px 8px rgb(17 17 20 / 0.05), 0 24px 48px -16px rgb(17 17 20 / 0.18);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --canvas: #101114;
+  --surface: #1c1d21;
+  --surface-2: #222328;
+  --surface-sunken: #16171a;
+  --ink: #f6f6f8;
+  --ink-2: #d9dae0;
+  --muted: #a8a9b2;
+  --border: #34363d;
+  --border-strong: #4a4c55;
+  --accent: #7c9cff;
+  --accent-ink: #0b0c10;
+  --accent-soft: #1d2540;
+  --success: #5cd394;
+  --success-soft: #13291e;
+  --warning: #f2c063;
+  --warning-soft: #2d2412;
+  --danger: #ff8a80;
+  --danger-soft: #331816;
+  --focus: #9db4ff;
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-2: 0 2px 4px rgb(0 0 0 / 0.35), 0 12px 28px -10px rgb(0 0 0 / 0.6);
+  --shadow-3: 0 6px 12px rgb(0 0 0 / 0.4), 0 28px 56px -18px rgb(0 0 0 / 0.75);
+  color-scheme: dark;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-sunken: var(--surface-sunken);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --font-sans: var(--font-geist-sans), var(--font-bengali), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --radius-card: 16px;
+  --radius-control: 12px;
+  --radius-pill: 999px;
+  --shadow-e1: var(--shadow-1);
+  --shadow-e2: var(--shadow-2);
+  --shadow-e3: var(--shadow-3);
+  --ease-precise: cubic-bezier(0.2, 0, 0, 1);
+  --text-display: 2.5rem;
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.035em;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--canvas);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01", "cv11";
+  text-rendering: optimizeLegibility;
+}
+
+/* Tabular numerals for every amount, quantity and table cell. */
+.num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+/* Layered surface used for cards and panels. Depth = layer contrast + soft shadow. */
+.surface {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-1);
+}
+
+.surface-raised {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-2);
+}
+
+/* Hairline grid used in the login stage and empty states. */
+.hairline-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--ink) 6%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--ink) 6%, transparent) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.skeleton {
+  background: linear-gradient(90deg, var(--surface-sunken) 0%, var(--surface-2) 50%, var(--surface-sunken) 100%);
+  background-size: 200% 100%;
+  animation: skeleton 1.4s ease-in-out infinite;
+  border-radius: 8px;
+}
+
+@keyframes skeleton {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+/* Login stage: stacked panels in CSS perspective. Static under reduced motion. */
+.stage {
+  perspective: 1400px;
+}
+.stage-stack {
+  transform-style: preserve-3d;
+  transform: rotateX(56deg) rotateZ(-38deg);
+  animation: stage-float 9s var(--ease-precise) infinite alternate;
+}
+.stage-layer {
+  position: absolute;
+  inset: 0;
+  border-radius: 22px;
+  border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  box-shadow: var(--shadow-3);
+}
+@keyframes stage-float {
+  from { transform: rotateX(56deg) rotateZ(-38deg) translateZ(0); }
+  to { transform: rotateX(52deg) rotateZ(-34deg) translateZ(24px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Mobile safe area for the bottom navigation. */
+.pb-safe {
+  padding-bottom: max(env(safe-area-inset-bottom), 0px);
 }
