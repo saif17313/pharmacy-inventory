@@ -2,8 +2,8 @@ import { forwardRef, useId, type InputHTMLAttributes, type ReactNode, type Selec
 import { cn } from "@/lib/cn";
 
 const control =
-  "h-11 w-full rounded-[var(--radius-control)] border border-line bg-surface px-3.5 text-[15px] text-ink " +
-  "placeholder:text-muted/70 shadow-e1 transition-colors duration-150 hover:border-line-strong " +
+  "h-11 w-full rounded-[var(--radius-control)] border border-line-strong bg-surface px-3.5 text-[15px] text-ink " +
+  "placeholder:text-muted/70 shadow-e1 transition-colors duration-150 hover:border-muted " +
   "focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25 aria-[invalid=true]:border-danger";
 
 type FieldShellProps = { label: string; hint?: ReactNode; error?: string; id: string; children: ReactNode; optional?: boolean };

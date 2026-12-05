@@ -18,11 +18,11 @@ function subscribe(cb: () => void) {
   return () => listeners.delete(cb);
 }
 function read(): Theme {
-  return (localStorage.getItem(KEY) as Theme | null) ?? "system";
+  return (localStorage.getItem(KEY) as Theme | null) ?? "light";
 }
 
 export function ThemeToggle({ className }: { className?: string }) {
-  const theme = useSyncExternalStore(subscribe, read, () => "system" as Theme);
+  const theme = useSyncExternalStore(subscribe, read, () => "light" as Theme);
   const set = (t: Theme) => {
     localStorage.setItem(KEY, t);
     apply(t);
