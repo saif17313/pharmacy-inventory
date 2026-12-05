@@ -12,4 +12,9 @@ describe("navigation", () => {
     expect(visibleNav(["pos.sell"], 4).map((i) => i.key)).toContain("pos");
     expect(visibleNav(["alerts.view"], 4).map((i) => i.key)).not.toContain("alerts");
   });
+
+  it("hides pages the owner chose, but never Home or Studio", () => {
+    const keys = visibleNav(["catalog.view", "studio.access"], 2, ["catalog", "studio", "home"]).map((i) => i.key);
+    expect(keys).toEqual(["home", "studio"]);
+  });
 });

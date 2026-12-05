@@ -17,6 +17,8 @@
 ## Phase 2 — Studio and catalog
 Add company/product without code change; the same product is reused across suppliers; correct unit selected; exact SKU/barcode first; wrong strength never auto-selected; duplicate candidates flagged; SMS/barcode flags persist OFF and server-guarded; settings version conflict detected; every change audited.
 
+**Status (2026-12-05, local):** met in SQL tests except "correct unit selected" at the counter (POS, Phase 4) and CSV import (follow-up slice). Staging and browser checks pending.
+
 ## Phase 3 — Purchasing and inventory
 Purchase 2 boxes (×100) → 200 tablets; second supplier for same product → new lot, same product; on_hand = Σ movements; double-post with the same key creates one receipt; same key + different payload → conflict; invalid/past expiry rejected; 10 paid + 2 bonus at BDT 1,000 → unit cost 83.333333 per pack, totals rounded and residual reconciled.
 

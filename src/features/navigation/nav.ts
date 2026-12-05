@@ -14,7 +14,7 @@ export type NavItem = {
   mobile?: boolean;
 };
 
-export const CURRENT_PHASE = 1;
+export const CURRENT_PHASE = 2;
 
 export const NAV_ITEMS: NavItem[] = [
   { key: "home", label: "Home", href: "/home", icon: "home", anyOf: [], phase: 1, mobile: true },
@@ -28,8 +28,12 @@ export const NAV_ITEMS: NavItem[] = [
   { key: "studio", label: "Control Studio", href: "/studio", icon: "studio", anyOf: ["studio.access"], phase: 1, mobile: true },
 ];
 
-export function visibleNav(permissions: readonly string[], phase: number = CURRENT_PHASE): NavItem[] {
+/** Navigation for a member: their permissions, the shipped phase, minus pages the owner hid (Home and Studio never hide). */
+export function visibleNav(permissions: readonly string[], phase: number = CURRENT_PHASE, hidden: readonly string[] = []): NavItem[] {
   return NAV_ITEMS.filter(
-    (item) => item.phase <= phase && (item.anyOf.length === 0 || item.anyOf.some((p) => permissions.includes(p))),
+    (item) =>
+      item.phase <= phase &&
+      (item.anyOf.length === 0 || item.anyOf.some((p) => permissions.includes(p))) &&
+      (item.key === "home" || item.key === "studio" || !hidden.includes(item.key)),
   );
 }

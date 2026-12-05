@@ -3,15 +3,18 @@ import { Wordmark, LogoMark } from "@/components/brand/logo";
 import { Badge } from "@/components/ui/badge";
 import { requireWorkspace } from "@/features/identity/context";
 import { CURRENT_PHASE, visibleNav } from "@/features/navigation/nav";
+import { getWorkspaceSettings } from "@/features/settings/workspace";
 import { STUDIO_AREAS, isAreaLive } from "@/features/studio/areas";
 import { CommandButton, CommandPalette, type Command } from "./command-palette";
 import { BottomNav, SidebarLinks } from "./nav-links";
-import { ThemeToggle } from "./theme-toggle";
+import { OrgThemeDefault, ThemeToggle } from "./theme-toggle";
 import { UserCard } from "./user-menu";
 
 export async function Shell({ children }: { children: ReactNode }) {
   const { user, membership } = await requireWorkspace();
-  const items = visibleNav(membership.permissions);
+  // Navigation must still render if settings cannot load; fall back to defaults (nothing hidden, light theme).
+  const settings = await getWorkspaceSettings(membership.org_id, membership.branches[0]?.id).catch(() => null);
+  const items = visibleNav(membership.permissions, CURRENT_PHASE, settings?.effective["pages.hidden"] ?? []);
   const commands: Command[] = [
     ...items.map((i) => ({ id: i.key, label: i.label, group: "Go to", href: i.href })),
     ...STUDIO_AREAS.filter((a) => isAreaLive(a, CURRENT_PHASE) && membership.permissions.includes(a.permission)).map((a) => ({
@@ -57,6 +60,7 @@ export async function Shell({ children }: { children: ReactNode }) {
 
       <BottomNav items={items} />
       <CommandPalette commands={commands} />
+      <OrgThemeDefault theme={settings?.effective["appearance.theme_default"] ?? "light"} />
     </div>
   );
 }

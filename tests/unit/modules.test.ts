@@ -36,3 +36,21 @@ describe("module registry", () => {
     for (const mod of MODULES) for (const dep of mod.dependsOn) expect(keys).toContain(dep);
   });
 });
+
+describe("module registry mirrored in the database", () => {
+  it("has the same keys, defaults and safeguards as the settings migration", async () => {
+    const { readFileSync } = await import("node:fs");
+    const sql = readFileSync("supabase/migrations/20261205100200_settings.sql", "utf8");
+    const rows = [...sql.matchAll(/\('(\w+)', '[^']*', '(CORE|READY|LATER)', (true|false), (true|false), (\d+), '\{([^}]*)\}', (true|false)\)/g)];
+    expect(rows.length).toBe(MODULES.length);
+    for (const m of MODULES) {
+      const row = rows.find((r) => r[1] === m.key);
+      expect(row, m.key).toBeDefined();
+      expect(row![2]).toBe(m.delivery);
+      expect(row![3] === "true").toBe(m.defaultEnabled);
+      expect(row![4] === "true").toBe(m.mandatory);
+      expect(row![6].split(",").filter(Boolean)).toEqual(m.dependsOn);
+      expect(row![7] === "true").toBe(m.needsSetup);
+    }
+  });
+});
