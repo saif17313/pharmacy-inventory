@@ -14,6 +14,8 @@ import {
   RX_CLASSES,
   RX_LABELS,
   checkUnits,
+  toAttributeValues,
+  type AttributeField,
   unitCode,
   type ProductInput,
 } from "@/features/catalog/schema";
@@ -40,6 +42,7 @@ export type ProductFormValues = {
   aliases: string;
   aliases_bn: string;
   barcodes: string;
+  attributes: Record<string, string>;
 };
 
 export const EMPTY_PRODUCT: ProductFormValues = {
@@ -62,6 +65,7 @@ export const EMPTY_PRODUCT: ProductFormValues = {
   aliases: "",
   aliases_bn: "",
   barcodes: "",
+  attributes: {},
 };
 
 const FORMS = ["Tablet", "Capsule", "Syrup", "Suspension", "Injection", "Cream", "Ointment", "Drops", "Inhaler", "Powder", "Gel", "Lotion", "Other"];
@@ -70,10 +74,12 @@ export function ProductForm({
   initial,
   manufacturers,
   categories,
+  fields = [],
 }: {
   initial: ProductFormValues;
   manufacturers: Option[];
   categories: Option[];
+  fields?: AttributeField[];
 }) {
   const router = useRouter();
   const [v, setV] = useState<ProductFormValues>(initial);
@@ -84,6 +90,8 @@ export function ProductForm({
   const set = <K extends keyof ProductFormValues>(k: K, value: ProductFormValues[K]) => setV((s) => ({ ...s, [k]: value }));
   const setUnit = (i: number, patch: Partial<UnitRow>) =>
     setV((s) => ({ ...s, units: s.units.map((u, j) => (j === i ? { ...u, ...patch } : u)) }));
+
+  const setAttr = (key: string, value: string) => setV((s) => ({ ...s, attributes: { ...s.attributes, [key]: value } }));
 
   const toInput = (): ProductInput => {
     const lines = (text: string) => text.split(/[\n,]/).map((x) => x.trim()).filter(Boolean);
@@ -113,6 +121,7 @@ export function ProductForm({
       ],
       barcodes: lines(v.barcodes).map((code) => ({ code, symbology: "other" as const })),
       prices: v.units.filter((u) => u.sellable).map((u) => ({ unit_code: u.code, amount: u.price })),
+      attributes: toAttributeValues(fields, v.attributes).values,
     };
   };
 
@@ -121,6 +130,11 @@ export function ProductForm({
     const problem = checkUnits(units);
     if (problem) {
       setState({ error: problem, fieldErrors: { units: problem } });
+      return;
+    }
+    const attrError = toAttributeValues(fields, v.attributes).error;
+    if (attrError) {
+      setState({ error: attrError });
       return;
     }
     startTransition(async () => {
@@ -217,6 +231,35 @@ export function ProductForm({
           ) : null}
         </div>
       </section>
+
+      {fields.length > 0 ? (
+        <section className="surface space-y-4 p-5 sm:p-6" aria-labelledby="fields-h">
+          <div>
+            <h2 id="fields-h" className="text-[15px] font-semibold">More details</h2>
+            <p className="text-sm text-muted">Fields your pharmacy added in Studio. All optional.</p>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {fields.map((f) =>
+              f.data_type === "select" || f.data_type === "boolean" ? (
+                <SelectField key={f.key} label={f.label} value={v.attributes[f.key] ?? ""} onChange={(e) => setAttr(f.key, e.target.value)}>
+                  <option value="">Not set</option>
+                  {f.data_type === "boolean" ? (
+                    <>
+                      <option value="true">Yes</option>
+                      <option value="false">No</option>
+                    </>
+                  ) : (
+                    f.options.map((o) => <option key={o} value={o}>{o}</option>)
+                  )}
+                </SelectField>
+              ) : (
+                <TextField key={f.key} label={f.label} optional value={v.attributes[f.key] ?? ""}
+                  inputMode={f.data_type === "number" ? "decimal" : undefined} onChange={(e) => setAttr(f.key, e.target.value)} />
+              ),
+            )}
+          </div>
+        </section>
+      ) : null}
 
       <section className="surface space-y-4 p-5 sm:p-6" aria-labelledby="units-h">
         <div>

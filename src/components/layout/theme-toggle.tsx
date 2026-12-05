@@ -1,7 +1,7 @@
 "use client";
 
 import { Monitor, Moon, Sun } from "lucide-react";
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { cn } from "@/lib/cn";
 
 type Theme = "light" | "dark" | "system";
@@ -18,7 +18,17 @@ function subscribe(cb: () => void) {
   return () => listeners.delete(cb);
 }
 function read(): Theme {
-  return (localStorage.getItem(KEY) as Theme | null) ?? "light";
+  return (localStorage.getItem(KEY) as Theme | null) ?? ((document.documentElement.dataset.orgTheme as Theme | undefined) ?? "light");
+}
+
+/** Applies the pharmacy's default theme (Studio > Appearance) for people who have not picked their own on this device. */
+export function OrgThemeDefault({ theme }: { theme: Theme }) {
+  useEffect(() => {
+    document.documentElement.dataset.orgTheme = theme;
+    if (!localStorage.getItem(KEY)) apply(theme);
+    listeners.forEach((l) => l());
+  }, [theme]);
+  return null;
 }
 
 export function ThemeToggle({ className }: { className?: string }) {

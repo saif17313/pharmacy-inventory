@@ -95,7 +95,31 @@ export const productSchema = z.object({
     }),
   ),
   prices: z.array(z.object({ unit_code: z.string(), amount: z.string().trim() })),
+  /** Owner-defined product fields (Studio > Catalog). Validated again in SQL. */
+  attributes: z.record(z.string().regex(/^[a-z][a-z0-9_]{1,39}$/), z.union([z.string().max(200), z.number(), z.boolean(), z.null()])).optional(),
 });
+
+export type AttributeField = { key: string; label: string; data_type: "text" | "number" | "boolean" | "select"; options: string[] };
+
+/** Converts form strings to typed attribute values; empty means not set. Returns an error message for a bad number. */
+export function toAttributeValues(fields: AttributeField[], raw: Record<string, string>): { values: Record<string, string | number | boolean | null>; error?: string } {
+  const values: Record<string, string | number | boolean | null> = {};
+  for (const f of fields) {
+    const text = (raw[f.key] ?? "").trim();
+    if (text === "") {
+      values[f.key] = null;
+    } else if (f.data_type === "number") {
+      const n = Number(text);
+      if (!Number.isFinite(n)) return { values, error: `${f.label} must be a number` };
+      values[f.key] = n;
+    } else if (f.data_type === "boolean") {
+      values[f.key] = text === "true";
+    } else {
+      values[f.key] = text;
+    }
+  }
+  return { values };
+}
 export type ProductInput = z.input<typeof productSchema>;
 
 /** Parses a taka amount typed by a person: "12", "12.5", "1,200.00". Returns null when invalid. */

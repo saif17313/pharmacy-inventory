@@ -333,6 +333,13 @@ begin
   ) then
     raise exception 'Choose a company that has the manufacturer, marketer or importer role' using errcode = '22023';
   end if;
+  -- Owner rule (Studio > Catalog): medicines need a manufacturer. Defined in the settings migration; resolved at call time.
+  if v_manufacturer is null
+    and coalesce(nullif(p_product ->> 'product_type', ''),
+                 (select p.product_type from public.products p where p.org_id = p_org and p.id = p_id), 'medicine') = 'medicine'
+    and coalesce((private.effective_setting(p_org, 'catalog.require_manufacturer', null, null))::boolean, false) then
+    raise exception 'Choose a manufacturer. This pharmacy requires one for every medicine.' using errcode = '22023';
+  end if;
   if v_category is not null and not exists (select 1 from public.categories c where c.org_id = p_org and c.id = v_category) then
     raise exception 'Unknown category' using errcode = '22023';
   end if;
@@ -407,7 +414,11 @@ begin
       expiry_required = coalesce((p_product ->> 'expiry_required')::boolean, expiry_required),
       category_id = v_category,
       manufacturer_id = v_manufacturer,
-      attributes = coalesce(p_product -> 'attributes', '{}'::jsonb),
+      -- Values of fields the owner has since hidden are kept; active fields come from the form.
+      attributes = coalesce((
+        select jsonb_object_agg(e.key, e.value) from jsonb_each(attributes) e
+        where not exists (select 1 from public.attribute_definitions d where d.org_id = p_org and d.key = e.key and d.is_active)
+      ), '{}'::jsonb) || jsonb_strip_nulls(coalesce(p_product -> 'attributes', '{}'::jsonb)),
       is_active = coalesce((p_product ->> 'is_active')::boolean, is_active)
     where id = p_id and org_id = p_org and version = p_expected_version
     returning id into v_id;

@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { checkUnits, parseTaka, unitCode } from "@/features/catalog/schema";
+import { readFileSync } from "node:fs";
+import { checkUnits, parseTaka, toAttributeValues, unitCode } from "@/features/catalog/schema";
+import { HIDEABLE_PAGES } from "@/features/settings/pages";
 
 describe("unitCode", () => {
   it("makes stable codes from labels", () => {
@@ -32,5 +34,31 @@ describe("parseTaka", () => {
     expect(parseTaka("1.234")).toBeNull();
     expect(parseTaka("-5")).toBeNull();
     expect(parseTaka("abc")).toBeNull();
+  });
+});
+
+describe("toAttributeValues", () => {
+  const fields = [
+    { key: "pack_count", label: "Pack count", data_type: "number" as const, options: [] },
+    { key: "cold_chain", label: "Cold chain", data_type: "boolean" as const, options: [] },
+    { key: "storage", label: "Storage", data_type: "select" as const, options: ["Fridge"] },
+  ];
+  it("types values and treats empty as not set", () => {
+    expect(toAttributeValues(fields, { pack_count: "12", cold_chain: "true", storage: "" }).values).toEqual({
+      pack_count: 12,
+      cold_chain: true,
+      storage: null,
+    });
+  });
+  it("rejects a non-number", () => {
+    expect(toAttributeValues(fields, { pack_count: "ten" }).error).toMatch(/Pack count/);
+  });
+});
+
+describe("hideable pages", () => {
+  it("match the SQL setting options", () => {
+    const sql = readFileSync("supabase/migrations/20261205100200_settings.sql", "utf8");
+    const options = sql.match(/'pages\.hidden'[\s\S]*?'string_list', '\[\]', null, null, '(\[[^']*\])'/)?.[1];
+    expect(JSON.parse(options ?? "[]")).toEqual([...HIDEABLE_PAGES]);
   });
 });

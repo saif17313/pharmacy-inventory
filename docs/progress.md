@@ -1,5 +1,33 @@
 # Progress log
 
+## 2026-12-05 — Phase 2 (catalog, settings, Studio)
+
+**Current phase:** 2 — built and tested locally on branch `phase-2/catalog-db`; not yet applied to staging.
+**Next action:** apply the three Phase 2 migrations to staging (SQL Editor), merge the PR, then verify in the browser after the owner sets Supabase Auth URLs and signs up. Phase 1's real sign-in check is still open for the same reason.
+
+### Done
+- Phase 1 follow-ups merged: Vercel production build (PR #1), light sign-in screens with the animated feature tour (PR #2).
+- Migrations: `20261205100000_catalog`, `…100100_catalog_rpcs`, `…100200_settings`.
+- Catalog: companies with roles, suppliers, nested categories (no cycles, ≤4 levels), products with units, price periods, barcodes, English/Bangla aliases, owner-defined product fields; duplicate review; ranked search (exact SKU/barcode → exact name/alias → prefix → all words → typo, strength mismatch last).
+- Settings: typed registry (9 keys), org/branch/role overrides with strictest-wins limits, module switches persisted with server guards (SMS, barcode, thermal print, card terminal stay OFF until the Integration Hub marks them ready; audit cannot be turned off; later-phase modules cannot be enabled), no-op saves skipped so the audit log shows real changes.
+- Screens: /catalog (search, add/edit product, companies, categories), Studio › Modules (switches), Policies, Appearance & pages (default theme, language, hidden pages per business and role), Catalog setup (product fields, require-manufacturer rule). Hidden pages leave navigation; the business theme applies to anyone who has not picked their own.
+
+### Tests (actual results, 2026-12-05)
+| Suite | Command | Result |
+|---|---|---|
+| SQL (clean rebuild; 149 passing assertions across 001 identity, 002 catalog, 003 settings) | `npm run test:db` | pass |
+| Unit (Vitest, 24 tests) | `npm test` | pass |
+| Lint | `npm run lint` | pass |
+| Typecheck | `npm run typecheck` | pass |
+| Build | `npm run build` | pass |
+| Staging migrations | SQL Editor | not run yet |
+| Browser check of signed-in screens | — | not run (no staging account yet) |
+
+### Known gaps / risks
+- Not built in this slice: CSV import with preview, page order and dashboard widgets, per-employee setting overrides, category presets. Bangla UI arrives later; the language default is stored only.
+- Search latency is not measured yet (Phase 8 target).
+- Hiding a page removes it from navigation only; access is still governed by permissions.
+
 ## 2026-12-04 — Phase 0 + Phase 1 (foundation)
 
 **Current phase:** 1 (foundation) — complete on staging; deployed to Vercel (synthetic data only).

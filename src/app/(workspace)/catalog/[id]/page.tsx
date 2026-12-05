@@ -108,6 +108,9 @@ async function Content({ params, searchParams }: PageProps<"/catalog/[id]">) {
     aliases: aliases.filter((a) => a.language === "en").map((a) => a.alias).join("\n"),
     aliases_bn: aliases.filter((a) => a.language === "bn").map((a) => a.alias).join("\n"),
     barcodes: ((p.product_barcodes ?? []) as { code: string }[]).map((b) => b.code).join("\n"),
+    attributes: Object.fromEntries(
+      Object.entries((p.attributes ?? {}) as Record<string, unknown>).map(([k, val]) => [k, val === null ? "" : String(val)]),
+    ),
   };
   const history = prices
     .filter((x) => x.valid_to !== null)

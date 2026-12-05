@@ -236,4 +236,24 @@ select pg_temp.ok((select count(*) from public.audit_logs where org_id = pg_temp
 select pg_temp.ok((select count(*) from public.audit_logs where org_id = pg_temp.v('org') and entity_type = 'product_prices') >= 3,
   'price changes are audited');
 
+-- Hidden product fields keep their values when a product is edited.
+select pg_temp.act_as('00000000-0000-4000-b000-00000000000a');
+insert into ctx values ('storage', (select id from public.attribute_definitions where org_id = pg_temp.v('org') and key = 'storage'));
+select public.save_product(pg_temp.v('org'), pg_temp.v('napa500'), jsonb_build_object(
+  'sku', 'NAPA500', 'name', 'Napa', 'generic_name', 'Paracetamol', 'strength', '500 mg', 'dosage_form', 'Tablet',
+  'category_id', pg_temp.v('tablet'), 'manufacturer_id', pg_temp.v('bex'), 'attributes', '{"storage":"Fridge"}'::jsonb,
+  'units', '[{"code":"tablet","label":"Tablet","multiplier":1},{"code":"strip","label":"Strip","multiplier":10}]'::jsonb),
+  (select version from public.products where id = pg_temp.v('napa500')));
+select public.save_attribute_definition(pg_temp.v('org'), pg_temp.v('storage'), 'storage', 'Storage', 'select', '["Room temperature","Fridge"]', false,
+  (select version from public.attribute_definitions where id = pg_temp.v('storage')));
+select public.save_product(pg_temp.v('org'), pg_temp.v('napa500'), jsonb_build_object(
+  'sku', 'NAPA500', 'name', 'Napa', 'generic_name', 'Paracetamol', 'strength', '500 mg', 'dosage_form', 'Tablet',
+  'category_id', pg_temp.v('tablet'), 'manufacturer_id', pg_temp.v('bex'), 'attributes', '{}'::jsonb,
+  'units', '[{"code":"tablet","label":"Tablet","multiplier":1},{"code":"strip","label":"Strip","multiplier":10}]'::jsonb),
+  (select version from public.products where id = pg_temp.v('napa500')));
+select pg_temp.ok((select attributes ->> 'storage' from public.products where id = pg_temp.v('napa500')) = 'Fridge',
+  'value of a hidden product field survives an edit');
+select pg_temp.expect_error(format($q$select public.save_product(%L, null, '{"name":"Hidden Field","units":[{"code":"piece","label":"Piece","multiplier":1}],"attributes":{"storage":"Fridge"}}')$q$,
+  pg_temp.v('org')), 'hidden field cannot be newly set');
+
 rollback;

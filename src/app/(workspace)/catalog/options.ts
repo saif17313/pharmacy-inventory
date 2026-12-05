@@ -1,13 +1,16 @@
 import "server-only";
+import type { AttributeField } from "@/features/catalog/schema";
 import { createClient } from "@/lib/supabase/server";
 
 /** Manufacturer and category choices for product forms. */
 export async function loadProductOptions(orgId: string) {
   const supabase = await createClient();
-  const [companies, categories] = await Promise.all([
+  const [companies, categories, attrs] = await Promise.all([
     supabase.from("companies").select("id, name, is_active, company_roles(role_type)").eq("org_id", orgId).order("name"),
     supabase.from("categories").select("id, name, parent_id, is_active").eq("org_id", orgId).order("sort").order("name"),
+    supabase.from("attribute_definitions").select("key, label, data_type, options").eq("org_id", orgId).eq("is_active", true).order("label"),
   ]);
+  const fields = (attrs.data ?? []) as AttributeField[];
   const manufacturers = (companies.data ?? [])
     .filter((c) => (c.company_roles as { role_type: string }[]).some((r) => ["manufacturer", "marketer", "importer"].includes(r.role_type)))
     .map((c) => ({ id: c.id as string, name: (c.name as string) + (c.is_active ? "" : " (inactive)") }));
@@ -26,5 +29,5 @@ export async function loadProductOptions(orgId: string) {
     .filter((r) => r.is_active)
     .map((r) => ({ id: r.id, name: path(r) }))
     .sort((a, b) => a.name.localeCompare(b.name));
-  return { manufacturers, categories: categoryOptions };
+  return { manufacturers, categories: categoryOptions, fields };
 }
