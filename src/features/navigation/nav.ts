@@ -14,7 +14,7 @@ export type NavItem = {
   mobile?: boolean;
 };
 
-export const CURRENT_PHASE = 1;
+export const CURRENT_PHASE = 2;
 
 export const NAV_ITEMS: NavItem[] = [
   { key: "home", label: "Home", href: "/home", icon: "home", anyOf: [], phase: 1, mobile: true },
